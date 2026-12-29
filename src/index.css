@@ -1,0 +1,16 @@
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-serif: "Merriweather", serif;
+  --color-slate-850: #162032;
+  --color-horizon-400: #FB923C;
+  --color-horizon-500: #F97316;
+  --color-horizon-600: #EA580C;
+  --color-horizon-700: #C2410C;
+}
+
+html {
+  scroll-behavior: smooth;
+}

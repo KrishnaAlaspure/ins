@@ -1,0 +1,79 @@
+[
+  {
+    "id": 1,
+    "title": "Second Officer",
+    "category": "Deck Department",
+    "vesselType": "Container Vessel",
+    "location": "International Waters",
+    "experience": "Sample listing",
+    "description": "Responsible for navigation watchkeeping, passage planning, electronic chart maintenance, bridge communications, and support for cargo and safety operations under the Master's instructions.",
+    "photo": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+    "photoAlt": "Maritime officer overseeing operations at sea"
+  },
+  {
+    "id": 2,
+    "title": "Chief Engineer",
+    "category": "Engine Department",
+    "vesselType": "Bulk Carrier",
+    "location": "International Waters",
+    "experience": "Sample listing",
+    "description": "Leads the engine department, oversees machinery maintenance and performance, manages fuel and bunkering records, coordinates safety inspections, and ensures compliance with operational procedures.",
+    "photo": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80",
+    "photoAlt": "Industrial maritime engine and machinery operations"
+  },
+  {
+    "id": 3,
+    "title": "Able Seafarer Deck",
+    "category": "Deck Department",
+    "vesselType": "Offshore Supply Vessel",
+    "location": "International Waters",
+    "experience": "Sample listing",
+    "description": "Supports deck watchkeeping and vessel maintenance, assists mooring and cargo operations, participates in drills, and follows the officer's instructions while maintaining safe work practices.",
+    "photo": "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=80",
+    "photoAlt": "Container ship operating at sea"
+  },
+  {
+    "id": 4,
+    "title": "Third Engineer",
+    "category": "Engine Department",
+    "vesselType": "Tanker",
+    "location": "International Waters",
+    "experience": "Sample listing",
+    "description": "Assists with machinery watchkeeping, routine inspections and planned maintenance, monitors auxiliary systems, maintains technical records, and supports the Chief Engineer's operational requirements.",
+    "photo": "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=1200&q=80",
+    "photoAlt": "Marine engineering systems and industrial equipment"
+  },
+  {
+    "id": 5,
+    "title": "Electro-Technical Officer",
+    "category": "Technical Department",
+    "vesselType": "Passenger Vessel",
+    "location": "International Waters",
+    "experience": "Sample listing",
+    "description": "Maintains electrical, electronic and automation systems, supports troubleshooting and planned maintenance, assists with onboard safety systems, and keeps technical records current.",
+    "photo": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
+    "photoAlt": "Technical control systems and monitoring equipment"
+  },
+  {
+    "id": 6,
+    "title": "Marine Electrician",
+    "category": "Technical Department",
+    "vesselType": "General Cargo Vessel",
+    "location": "International Waters",
+    "experience": "Sample listing",
+    "description": "Performs inspection and maintenance of electrical systems and equipment, assists with fault diagnosis, supports power distribution checks, and follows electrical safety procedures onboard.",
+    "photo": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=80",
+    "photoAlt": "Electrical technician working on control equipment"
+  },
+  {
+    "id": 7,
+    "title": "Demo",
+    "category": "demo",
+    "vesselType": "demo",
+    "location": "demo",
+    "experience": "demo",
+    "description": "demo",
+    "photo": "demo",
+    "photoAlt": "demo"
+  }
+]
