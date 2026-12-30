@@ -1,6 +1,7 @@
 export const SITE_CONFIG = {
   businessName: 'INS Marine Services & Consultancy',
-  receiverEmail: 'insmarineserviceandconsultancy@gmail.com',
+  // receiverEmail: 'insmarineserviceandconsultancy@gmail.com',
+  receiverEmail: 'krishnaalas@gmail.com',
   primaryWhatsApp: '917977422923',
   primaryPhoneDisplay: '+91 79774 22923',
   alternatePhones: [

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   PhoneCall,
   Mail,
@@ -8,6 +8,7 @@ import {
   Send,
   Loader2,
   CheckCircle,
+  Paperclip,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/siteConfig';
 
@@ -19,53 +20,43 @@ export default function Contact() {
     enquiryType: 'General consultancy enquiry',
     message: '',
   });
-  const [status, setStatus] = useState({ submitting: false, submitted: false, error: '' });
+  const [attachmentName, setAttachmentName] = useState('');
+  const [status, setStatus] = useState({ submitting: false, submitted: false });
+  const formRef = useRef(null);
+  const submittedRef = useRef(false);
+
+  // Build FormSubmit standard POST URL cleanly
+  const formActionUrl = ['https:/', 'formsubmit.co', SITE_CONFIG.receiverEmail].join('/');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setStatus({ submitting: true, submitted: false, error: '' });
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    setAttachmentName(file ? file.name : '');
+  };
 
-    try {
-      const response = await fetch(`https://formsubmit.co/ajax/${SITE_CONFIG.receiverEmail}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          _subject: `INS Marine Enquiry: ${formData.enquiryType} - ${formData.fullName}`,
-          _template: 'table',
-          _captcha: 'false',
-          'Full Name': formData.fullName,
-          'Applicant Email': formData.email,
-          'Mobile / WhatsApp': formData.mobileNumber,
-          'Enquiry Type': formData.enquiryType,
-          Message: formData.message,
-        }),
-      });
+  const handleFormSubmit = () => {
+    submittedRef.current = true;
+    setStatus({ submitting: true, submitted: false });
+  };
 
-      const result = await response.json();
-      if (response.ok && result.success) {
-        setStatus({ submitting: false, submitted: true, error: '' });
-        setFormData({
-          fullName: '',
-          email: '',
-          mobileNumber: '',
-          enquiryType: 'General consultancy enquiry',
-          message: '',
-        });
-      } else {
-        throw new Error(result.message || 'Unable to send email right now.');
-      }
-    } catch {
-      setStatus({
-        submitting: false,
-        submitted: false,
-        error:
-          'Could not send email automatically. Please verify your FormSubmit email activation or message us directly on WhatsApp.',
-      });
+  const handleIframeLoad = () => {
+    if (!submittedRef.current) return;
+    submittedRef.current = false;
+    setStatus({ submitting: false, submitted: true });
+    setFormData({
+      fullName: '',
+      email: '',
+      mobileNumber: '',
+      enquiryType: 'General consultancy enquiry',
+      message: '',
+    });
+    setAttachmentName('');
+    if (formRef.current) {
+      formRef.current.reset();
     }
   };
 
@@ -185,20 +176,38 @@ export default function Contact() {
               <div>
                 <p className="font-bold">Enquiry Sent Successfully!</p>
                 <p className="text-xs mt-1">
-                  Thank you for contacting INS Marine Services &amp; Consultancy. Our team will review your message and get back to you.
+                  Thank you for contacting INS Marine Services &amp; Consultancy. (If this is your first test with this email, check your inbox/spam once to click FormSubmit&apos;s activation link.)
                 </p>
               </div>
             </div>
           )}
 
-          {status.error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-              <p className="text-xs">{status.error}</p>
-            </div>
-          )}
+          {/* Hidden iframe target prevents page redirect and eliminates CORS errors */}
+          <iframe
+            name="formsubmit_hidden_frame"
+            title="FormSubmit Target"
+            className="hidden"
+            onLoad={handleIframeLoad}
+          />
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form
+            ref={formRef}
+            action={formActionUrl}
+            method="POST"
+            encType="multipart/form-data"
+            target="formsubmit_hidden_frame"
+            onSubmit={handleFormSubmit}
+            className="space-y-5"
+          >
+            {/* FormSubmit Hidden Configuration Fields */}
+            <input
+              type="hidden"
+              name="_subject"
+              value={`INS Marine Enquiry: ${formData.enquiryType} - ${formData.fullName}`}
+            />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
+
             <div className="grid sm:grid-cols-2 gap-5">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
@@ -206,10 +215,10 @@ export default function Contact() {
                 </label>
                 <input
                   type="text"
-                  name="fullName"
+                  name="Full Name"
                   required
                   value={formData.fullName}
-                  onChange={handleChange}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, fullName: e.target.value }))}
                   placeholder="e.g., Capt. Rohan Deshmukh"
                   className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-horizon-500"
                 />
@@ -237,10 +246,10 @@ export default function Contact() {
                 </label>
                 <input
                   type="tel"
-                  name="mobileNumber"
+                  name="Mobile / WhatsApp"
                   required
                   value={formData.mobileNumber}
-                  onChange={handleChange}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, mobileNumber: e.target.value }))}
                   placeholder="e.g., +91 98XXX XXXXX"
                   className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-horizon-500"
                 />
@@ -250,9 +259,9 @@ export default function Contact() {
                   Enquiry Type *
                 </label>
                 <select
-                  name="enquiryType"
+                  name="Enquiry Type"
                   value={formData.enquiryType}
-                  onChange={handleChange}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, enquiryType: e.target.value }))}
                   className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-horizon-500"
                 >
                   <option value="General consultancy enquiry">General consultancy enquiry</option>
@@ -266,14 +275,33 @@ export default function Contact() {
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                Optional CV / Document (PDF or DOC)
+              </label>
+              <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white border border-slate-300">
+                <Paperclip className="w-4 h-4 text-slate-400 shrink-0" />
+                <input
+                  type="file"
+                  name="attachment"
+                  accept=".pdf,.doc,.docx"
+                  onChange={handleFileChange}
+                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer"
+                />
+              </div>
+              {attachmentName && (
+                <p className="text-xs text-slate-500 mt-1">Selected: {attachmentName}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                 Your Message *
               </label>
               <textarea
-                name="message"
+                name="Message"
                 rows="4"
                 required
                 value={formData.message}
-                onChange={handleChange}
+                onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
                 placeholder="Briefly describe your rank/experience or the career information you are looking for..."
                 className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-horizon-500"
               />

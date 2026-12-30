@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import express from 'express';
+import nodemailer from 'nodemailer';
 import { createServer as createViteServer } from 'vite';
 
 const app = express();
@@ -9,7 +10,54 @@ const port = Number(process.env.PORT || 5173);
 const jobsFile = path.resolve('public/jobs.json');
 const sessions = new Map();
 
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '5mb' }));
+
+app.post('/api/contact', async (request, response) => {
+  const requiredFields = ['fullName', 'email', 'mobileNumber', 'enquiryType', 'message'];
+  if (requiredFields.some((field) => !String(request.body[field] || '').trim())) {
+    response.status(400).json({ error: 'Please complete every required field.' });
+    return;
+  }
+
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPassword = process.env.SMTP_PASSWORD;
+  const mailTo = process.env.MAIL_TO || process.env.SMTP_USER;
+  if (!smtpHost || !smtpUser || !smtpPassword || !mailTo) {
+    response.status(503).json({ error: 'Email service is not configured.' });
+    return;
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: Number(process.env.SMTP_PORT || 587),
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: { user: smtpUser, pass: smtpPassword },
+    });
+    await transporter.sendMail({
+      from: process.env.MAIL_FROM || smtpUser,
+      to: mailTo,
+      replyTo: request.body.email,
+      subject: `INS Marine Enquiry: ${request.body.enquiryType} - ${request.body.fullName}`,
+      attachments: request.body.attachment?.content
+        ? [{ filename: request.body.attachment.name, content: Buffer.from(request.body.attachment.content, 'base64') }]
+        : [],
+      text: [
+        `Full Name: ${request.body.fullName}`,
+        `Applicant Email: ${request.body.email}`,
+        `Mobile / WhatsApp: ${request.body.mobileNumber}`,
+        `Enquiry Type: ${request.body.enquiryType}`,
+        '',
+        'Message:',
+        request.body.message,
+      ].join('\n'),
+    });
+    response.json({ success: true });
+  } catch {
+    response.status(502).json({ error: 'Email delivery failed. Please check the SMTP configuration.' });
+  }
+});
 
 const requireAdmin = (request, response, next) => {
   const token = request.headers.authorization?.replace(/^Bearer /, '');
