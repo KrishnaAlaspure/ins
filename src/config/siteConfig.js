@@ -2,6 +2,7 @@ export const SITE_CONFIG = {
   businessName: 'INS Marine Services & Consultancy',
   // receiverEmail: 'insmarineserviceandconsultancy@gmail.com',
   receiverEmail: 'krishnaalas@gmail.com',
+  web3formsAccessKey: '1f3f1682-a746-40ee-ab59-c920262b1e51',
   primaryWhatsApp: '917977422923',
   primaryPhoneDisplay: '+91 79774 22923',
   alternatePhones: [
